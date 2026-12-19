@@ -1,0 +1,15 @@
+{
+  "pedido": "56266",
+  "estado": "en camino",
+  "entrega_prevista": null,
+  "bultos": [
+    {
+      "peso_kg": 1.8,
+      "firma": true,
+      "movimientos": [
+        {"hora": "2026-01-02T07:55:00", "lugar": "Zaragoza", "texto": "Salida de la central"},
+        {"hora": "2026-01-02T10:20:00", "lugar": "Huesca", "texto": "En reparto"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# Entorno y cachés
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Secretos: el .env de cada persona no se sube
+.env
+
+# Datos de Brújula: se bajan con datos/descargar.py
+datos/*
+!datos/descargar.py
+
+# Ficheros que escriben las lecciones al ejecutarse
+resumen.txt
+contestados.jsonl
+buzon*.jsonl

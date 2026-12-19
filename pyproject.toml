@@ -1,0 +1,29 @@
+[project]
+name = "python-ai-engineering"
+version = "0.1.0"
+description = "Código, datos y prácticas del curso Python para AI Engineering"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx",
+    "pydantic[email]",
+    "pydantic-settings",
+    "rich",
+    "tenacity",
+    "typer",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+    "ty",
+]
+
+[tool.uv]
+# El repositorio no se instala como paquete: cada lección se ejecuta desde su carpeta.
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

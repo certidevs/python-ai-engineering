@@ -1,0 +1,104 @@
+name: comprobar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    env:
+      BUZON_CLAVE_API: clave-de-prueba
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Instalar las bibliotecas
+        run: uv sync --locked
+
+      - name: Descargar los datos de Brújula
+        run: uv run python datos/descargar.py
+
+      - name: Compilar las prácticas sin resolver
+        # Los enunciados lanzan NotImplementedError a propósito: aquí solo se comprueba que compilan.
+        run: |
+          find . -path '*/practicas/practica_*.py' -not -path './.venv/*' | sort | xargs uv run python -m py_compile
+
+      - name: Ejecutar las soluciones de las prácticas
+        run: |
+          while IFS= read -r script; do
+            echo "::group::$script"
+            uv run python "$script" < /dev/null
+            echo "::endgroup::"
+          done < <(find . -path '*/practicas/soluciones/*.py' -not -path './.venv/*' | sort)
+
+      - name: Ejecutar las lecciones sin servidor
+        run: |
+          # Las de red solo se compilan; las que usan la tienda local van en el paso siguiente.
+          EXCLUIDOS=(
+            04-api-asincronia/01-pedir-datos-api/ruta.py
+            04-api-asincronia/01-pedir-datos-api/ordesa.py
+            04-api-asincronia/02-reintentos/tienda_local.py
+            04-api-asincronia/02-reintentos/probar_red.py
+            04-api-asincronia/02-reintentos/avisar_encargada.py
+            04-api-asincronia/02-reintentos/con_tenacity.py
+            04-api-asincronia/03-asincronia/uno_a_uno.py
+            04-api-asincronia/03-asincronia/a_la_vez.py
+            04-api-asincronia/03-asincronia/con_tope.py
+            04-api-asincronia/03-asincronia/fallos_a_la_vez.py
+            04-api-asincronia/04-generadores/chat.py
+            05-programa-entregable/03-registro/consultar.py
+          )
+          printf '%s\n' "${EXCLUIDOS[@]}" > /tmp/excluidos.txt
+          find . -name '*.py' -not -path './.venv/*' -not -path './datos/*' -not -path '*/buzon/*' \
+            -not -path '*/tests/*' -not -path '*/practicas/*' -not -path '*/piezas/*' -not -name conftest.py \
+            | sed 's#^\./##' | sort | grep -vxFf /tmp/excluidos.txt > /tmp/lecciones.txt
+          while IFS= read -r script; do
+            echo "::group::$script"
+            uv run python "$script" < /dev/null
+            echo "::endgroup::"
+          done < /tmp/lecciones.txt
+          uv run python -m py_compile 04-api-asincronia/01-pedir-datos-api/ruta.py 04-api-asincronia/01-pedir-datos-api/ordesa.py
+
+      - name: Ejecutar las lecciones que usan la tienda local
+        run: |
+          .venv/bin/python 04-api-asincronia/02-reintentos/tienda_local.py > /tmp/tienda.log 2>&1 &
+          TIENDA=$!
+          trap 'kill "$TIENDA" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 50); do
+            curl -sf http://127.0.0.1:8010/pedidos/56266 > /dev/null && break
+            sleep 0.2
+          done
+          curl -sf http://127.0.0.1:8010/pedidos/56266 > /dev/null
+          for script in \
+            04-api-asincronia/02-reintentos/probar_red.py \
+            04-api-asincronia/02-reintentos/avisar_encargada.py \
+            04-api-asincronia/02-reintentos/con_tenacity.py \
+            04-api-asincronia/03-asincronia/uno_a_uno.py \
+            04-api-asincronia/03-asincronia/a_la_vez.py \
+            04-api-asincronia/03-asincronia/con_tope.py \
+            04-api-asincronia/03-asincronia/fallos_a_la_vez.py \
+            04-api-asincronia/04-generadores/chat.py \
+            05-programa-entregable/03-registro/consultar.py
+          do
+            echo "::group::$script"
+            uv run python "$script" < /dev/null
+            echo "::endgroup::"
+          done
+
+      - name: Ejecutar las pruebas
+        # Cada carpeta se prueba por separado: varias traen un paquete llamado buzon.
+        run: |
+          for carpeta in \
+            05-programa-entregable/01-pytest/tests \
+            05-programa-entregable/02-sustitutos/tests \
+            05-programa-entregable/04-linea-ordenes/tests \
+            05-programa-entregable/06-del-buzon-al-modelo/tests \
+            05-programa-entregable/piezas/cliente/tests \
+            05-programa-entregable/piezas/evaluador/tests
+          do
+            uv run pytest "$carpeta" -q
+          done
