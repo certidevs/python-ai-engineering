@@ -26,4 +26,4 @@ def preparar_registro(ruta: str = "buzon.jsonl") -> None:
     fichero = logging.FileHandler(ruta, encoding="utf-8")
     fichero.setFormatter(LineaJson())
     logging.basicConfig(level=logging.INFO, handlers=[pantalla, fichero])
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpx2").setLevel(logging.WARNING)

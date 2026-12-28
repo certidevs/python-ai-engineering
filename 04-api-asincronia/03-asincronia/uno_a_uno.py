@@ -1,6 +1,6 @@
 import time
 
-import httpx
+import httpx2
 
 from buzon.datos import leer_csv
 
@@ -9,7 +9,7 @@ PEDIDOS = [pedido["pedido_id"] for pedido in leer_csv("datos/pedidos.csv")[-20:]
 
 inicio = time.perf_counter()
 estados = []
-with httpx.Client(base_url=TIENDA, timeout=10) as cliente:
+with httpx2.Client(base_url=TIENDA, timeout=10) as cliente:
     for pedido_id in PEDIDOS:
         respuesta = cliente.get(f"/pedidos/{pedido_id}").raise_for_status()
         estados.append(respuesta.json()["estado"])

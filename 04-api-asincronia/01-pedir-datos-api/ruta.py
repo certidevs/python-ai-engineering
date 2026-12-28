@@ -1,6 +1,6 @@
-import httpx
+import httpx2
 
-respuesta = httpx.get(
+respuesta = httpx2.get(
     "https://archive-api.open-meteo.com/v1/archive",
     params={
         "latitude": 42.65,

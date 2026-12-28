@@ -54,7 +54,7 @@ Revisa siempre el `git diff` antes de aceptar un cambio que haya escrito un asis
 | Qué quieres | Cómo |
 |---|---|
 | Crear un proyecto | `uv init` |
-| Añadir una dependencia | `uv add httpx` |
+| Añadir una dependencia | `uv add httpx2` |
 | Añadir una dependencia solo para desarrollo | `uv add --dev pytest` |
 | Instalar lo que fija `uv.lock` | `uv sync` |
 | Ejecutar un programa dentro del entorno | `uv run python fichero.py` |

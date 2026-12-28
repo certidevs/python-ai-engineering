@@ -1,7 +1,7 @@
 import asyncio
 import time
 
-import httpx
+import httpx2
 
 from buzon.datos import leer_csv
 
@@ -19,7 +19,7 @@ async def consultar(cliente, pedido_id: str, turno: asyncio.Semaphore) -> str:
 async def medir(a_la_vez: int) -> None:
     turno = asyncio.Semaphore(a_la_vez)
     inicio = time.perf_counter()
-    async with httpx.AsyncClient(base_url=TIENDA, timeout=10) as cliente:
+    async with httpx2.AsyncClient(base_url=TIENDA, timeout=10) as cliente:
         tareas = [consultar(cliente, pedido_id, turno) for pedido_id in PEDIDOS]
         await asyncio.gather(*tareas)
     print(a_la_vez, "a la vez:", round(time.perf_counter() - inicio, 1), "s")

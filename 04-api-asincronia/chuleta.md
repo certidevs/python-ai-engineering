@@ -1,16 +1,16 @@
 # Chuleta: HTTP, reintentos, asincronía y generadores
 
-## HTTP con httpx
+## HTTP con httpx2
 
 | Qué quieres | Cómo |
 |---|---|
-| Pedir una URL | `httpx.get(url, timeout=10)` |
-| Lanzar error si el estado es malo | `respuesta.raise_for_status()` lanza `httpx.HTTPStatusError` |
+| Pedir una URL | `httpx2.get(url, timeout=10)` |
+| Lanzar error si el estado es malo | `respuesta.raise_for_status()` lanza `httpx2.HTTPStatusError` |
 | Leer el cuerpo como JSON | `respuesta.json()` |
-| Enviar datos en JSON | `httpx.post(url, json=datos, timeout=10)` |
-| Reutilizar la conexión | `with httpx.Client(timeout=10) as cliente:` |
-| Capturar fallos de red | `except httpx.RequestError:` (incluye los tiempos de espera) |
-| Probar sin red | `httpx.MockTransport(manejador)` con una función que devuelve la respuesta falsa |
+| Enviar datos en JSON | `httpx2.post(url, json=datos, timeout=10)` |
+| Reutilizar la conexión | `with httpx2.Client(timeout=10) as cliente:` |
+| Capturar fallos de red | `except httpx2.RequestError:` (incluye los tiempos de espera) |
+| Probar sin red | `httpx2.MockTransport(manejador)` con una función que devuelve la respuesta falsa |
 
 ## Reintentos
 
@@ -28,8 +28,8 @@
 | Esperar varias tareas a la vez | `resultados = await asyncio.gather(*(pedir(u) for u in urls))` |
 | Limitar las simultáneas | `limite = asyncio.Semaphore(5)` y luego `async with limite:` |
 | Agrupar tareas | `async with asyncio.TaskGroup() as grupo:` |
-| Tratar varios errores a la vez | `except* httpx.HTTPError as grupo:` |
-| Cliente asíncrono | `async with httpx.AsyncClient(timeout=10) as cliente:` |
+| Tratar varios errores a la vez | `except* httpx2.HTTPError as grupo:` |
+| Cliente asíncrono | `async with httpx2.AsyncClient(timeout=10) as cliente:` |
 
 Una corrutina sin `await` no se ejecuta. Python avisa con un `RuntimeWarning`.
 
@@ -39,7 +39,7 @@ Una corrutina sin `await` no se ejecuta. Python avisa con un `RuntimeWarning`.
 |---|---|
 | Entregar un valor y pausar | `yield valor` |
 | Generador de una sola línea | `(linea.strip() for linea in f)` |
-| Leer una respuesta en trozos | `with httpx.stream("GET", url) as respuesta:` y luego `for trozo in respuesta.iter_text():` |
+| Leer una respuesta en trozos | `with httpx2.stream("GET", url) as respuesta:` y luego `for trozo in respuesta.iter_text():` |
 | Pasar a lista | `list(generador)`, solo si cabe en memoria |
 
 Un generador se recorre una sola vez. Cuando se agota, un segundo `for` no da nada.

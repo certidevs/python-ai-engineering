@@ -2,7 +2,7 @@
 
 from datetime import date
 
-import httpx
+import httpx2
 from pydantic import BaseModel
 
 ARCHIVO = "https://archive-api.open-meteo.com/v1/archive"
@@ -23,7 +23,7 @@ class RespuestaTiempo(BaseModel):
 
 def tiempo_del_dia(latitud: float, longitud: float, dia: date) -> tuple[float, float]:
     """Devuelve la temperatura mínima, en grados, y la nieve caída, en centímetros."""
-    respuesta = httpx.get(
+    respuesta = httpx2.get(
         ARCHIVO,
         params={
             "latitude": latitud,

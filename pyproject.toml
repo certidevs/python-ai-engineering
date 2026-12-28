@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Código, datos y prácticas del curso Python para AI Engineering"
 requires-python = ">=3.12"
 dependencies = [
-    "httpx",
+    "httpx2",
     "pydantic[email]",
     "pydantic-settings",
     "rich",

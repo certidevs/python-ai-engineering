@@ -11,10 +11,12 @@ jobs:
     env:
       BUZON_CLAVE_API: clave-de-prueba
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Instalar uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
 
       - name: Instalar las bibliotecas
         run: uv sync --locked

@@ -13,7 +13,7 @@ from collections.abc import Callable
 from types import TracebackType
 from typing import Any
 
-import httpx
+import httpx2
 
 logger = logging.getLogger(__name__)
 ESTADOS_REPETIBLES = frozenset({429, 500, 502, 503, 504})
@@ -26,14 +26,14 @@ class ClienteApi:
         self,
         base_url: str,
         *,
-        transporte: httpx.BaseTransport | None = None,
+        transporte: httpx2.BaseTransport | None = None,
         intentos: int = 4,
         esperar: Callable[[float], None] = time.sleep,
         azar: Callable[[], float] = random.random,
     ) -> None:
         if intentos < 1:
             raise ValueError("intentos tiene que ser 1 o más")
-        self._cliente = httpx.Client(base_url=base_url, transport=transporte, timeout=10)
+        self._cliente = httpx2.Client(base_url=base_url, transport=transporte, timeout=10)
         self._intentos = intentos
         self._esperar = esperar
         self._azar = azar
@@ -45,7 +45,7 @@ class ClienteApi:
                 respuesta = self._cliente.get(ruta)
                 respuesta.raise_for_status()
                 return respuesta.json()
-            except httpx.HTTPError as error:
+            except httpx2.HTTPError as error:
                 if intento == self._intentos or not self._se_repite(error):
                     raise
                 segundos = self._espera(error, intento)
@@ -73,12 +73,12 @@ class ClienteApi:
         self.cerrar()
 
     @staticmethod
-    def _se_repite(error: httpx.HTTPError) -> bool:
-        if isinstance(error, httpx.HTTPStatusError):
+    def _se_repite(error: httpx2.HTTPError) -> bool:
+        if isinstance(error, httpx2.HTTPStatusError):
             return error.response.status_code in ESTADOS_REPETIBLES
-        return isinstance(error, httpx.TransportError)
+        return isinstance(error, httpx2.TransportError)
 
-    def _espera(self, error: httpx.HTTPError, intento: int) -> float:
-        if isinstance(error, httpx.HTTPStatusError) and "Retry-After" in error.response.headers:
+    def _espera(self, error: httpx2.HTTPError, intento: int) -> float:
+        if isinstance(error, httpx2.HTTPStatusError) and "Retry-After" in error.response.headers:
             return float(error.response.headers["Retry-After"])
         return 2 ** (intento - 1) + self._azar()
